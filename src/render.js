@@ -393,7 +393,7 @@ ${pageCss(embedded, { diff: body.includes('class="am-codeblock am-codeblock--dif
 </style>
 </head>
 <body>
-<div class="am-toolbar"${rootCarrierAttrs(root)}${imageAttrs}>
+<div class="am-toolbar"${rootCarrierAttrs(root)}${imageAttrs} data-keys="${esc(JSON.stringify({ ...ui.keys, close: ui.close }))}">
 ${notice.button}${pick('theme', ui.theme, embedded.map((t) => [t.name, t.label[labelKey]]), meta.theme)}
 ${pick('mode', ui.modeLabel, Object.entries(ui.mode), meta.mode)}
 ${scaleButtons(ui)}${resizable ? `\n<button type="button" class="am-btn am-width-trigger" popovertarget="am-width-options">${esc(widthLabels.title)}</button>

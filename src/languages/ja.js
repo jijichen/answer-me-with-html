@@ -12,6 +12,7 @@ export default {
     serif: '"Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", "Noto Serif JP", "Songti SC"',
   },
   ui: {
+    keys: { title: 'キーボードショートカット', remark: '注記モードの切り替え', reply: 'このパネルにコメント、または返信を開く', send: '注記を保存、または返信をコピー', next: '次のパネル', prev: '前のパネル', jump: '1〜9 番目のパネルへ移動', help: 'この一覧の表示・非表示' },
     width: { title: 'ページ幅', pixels: '幅（ピクセル）', full: '全幅', reset: '既定値に戻す', left: 'コンテンツの左端', right: 'コンテンツの右端' },
     remark: {
       button: '注記', need: '保存するにはタグを選択',

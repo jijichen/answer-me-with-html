@@ -11,6 +11,7 @@ export default {
     serif: '"Songti TC", "PMingLiU", "MingLiU", "Noto Serif CJK TC", "Noto Serif TC", "Source Han Serif TC", "Songti SC"',
   },
   ui: {
+    keys: { title: '快捷鍵', remark: '開啟或關閉標註模式', reply: '評論目前面板，或開啟回覆', send: '儲存標註，或複製回覆', next: '下一個面板', prev: '上一個面板', jump: '跳到第 1 至 9 個面板', help: '顯示或隱藏本列表' },
     width: { title: '頁面寬度', pixels: '寬度（像素）', full: '全寬', reset: '恢復預設', left: '內容左邊框', right: '內容右邊框' },
     remark: {
       button: '標註', need: '選擇標籤後才能儲存',

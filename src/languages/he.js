@@ -10,6 +10,7 @@ export default {
     serif: '"Noto Serif Hebrew", "Frank Ruehl CLM", David, "Times New Roman"',
   },
   ui: {
+    keys: { title: 'קיצורי מקלדת', remark: 'הפעלה או כיבוי של מצב הערות', reply: 'הערה על הלוח הזה, או פתיחת התשובה', send: 'שמירת ההערה, או העתקת התשובה', next: 'הלוח הבא', prev: 'הלוח הקודם', jump: 'מעבר ללוח 1 עד 9', help: 'הצגה או הסתרה של רשימה זו' },
     width: { title: 'רוחב העמוד', pixels: 'רוחב בפיקסלים', full: 'רוחב מלא', reset: 'איפוס לברירת המחדל', left: 'הקצה השמאלי של התוכן', right: 'הקצה הימני של התוכן' },
     remark: {
       button: 'סימון', need: 'בחרו תגית כדי לשמור',
