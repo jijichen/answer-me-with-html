@@ -2369,6 +2369,7 @@ var tr_default = {
   language: "tr",
   voice: { say: "tr_TR", espeak: "tr" },
   ui: {
+    keys: { title: "Klavye k\u0131sayollar\u0131", remark: "\u0130\u015Faretleme modunu a\xE7 veya kapat", reply: "Bu panele yorum yaz veya yan\u0131t\u0131 a\xE7", send: "\u0130\u015Fareti kaydet veya yan\u0131t\u0131 kopyala", next: "Sonraki panel", prev: "\xD6nceki panel", jump: "1 ile 9 aras\u0131ndaki panele git", help: "Bu listeyi g\xF6ster veya gizle" },
     width: { title: "Sayfa geni\u015Fli\u011Fi", pixels: "Piksel cinsinden geni\u015Flik", full: "Tam geni\u015Flik", reset: "Varsay\u0131lana d\xF6n", left: "\u0130\xE7eri\u011Fin sol kenar\u0131", right: "\u0130\xE7eri\u011Fin sa\u011F kenar\u0131" },
     remark: {
       button: "\u0130\u015Faretle",
