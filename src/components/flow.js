@@ -66,7 +66,7 @@ A -> B & C                    ← fan-out
 Name | subtitle               ← a smaller second line under the name; the name alone is the node's identity
 group Group name: B, C        ← draw a group box around nodes
 \`\`\`
-- The text inside the brackets is the node's identity; later lines can refer to the node by that text alone. The default direction is TB (top to bottom).
+- The text inside the brackets is the node's identity; repeat that exact text on every line for the same node (including any parenthetical gloss). The default direction is TB (top to bottom).
 - A subtitle works with every shape and with *. A subtitle that holds : or & goes in brackets: [Cache | TTL: 60 s]. Write \\| for a literal bar; a bar without a space on each side stays part of the text. A later line may leave the subtitle out; a second, different subtitle for the same node is a warning and the first stays.
 - Mermaid node IDs are not accepted: write the text alone, [Start] rather than A[Start], and refer to it later as Start.
 - When an edge would run through another node or through another edge's label, \`am render\` warns with the draft line; the page is still written. Follow the fix in the warning: usually the other direction, or a split diagram.
