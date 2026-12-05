@@ -86,7 +86,7 @@ test('math: code spans and fenced code blocks are never touched', () => {
 
 test('math: emphasis and links around a formula still work', () => {
   assert.equal(texts('**bold $x_1$** and *it $y$*'), '<p><strong>bold [M]</strong> and <em>it [M]</em></p>');
-  assert.match(md('[see $x$](https://example.com)'), /<a href="https:\/\/example.com">see <math/);
+  assert.match(md('[see $x$](https://example.com)'), /<a rel="noopener noreferrer" target="_blank" href="https:\/\/example.com">see <math/);
 });
 
 test('math: underscores and stars inside a formula are not read as emphasis', () => {

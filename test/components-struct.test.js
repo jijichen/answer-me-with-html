@@ -54,7 +54,7 @@ test('tree: a long unbroken label or note can wrap after . @ / _ :, and tags, at
   assert.match(html, /216\.<wbr>36\.<wbr>88\.<wbr>169/, 'an IP breaks after its dots');
   assert.match(html, /2serein7z@<wbr>163\.<wbr>com<\/a>/, 'an email breaks after @ and the dot');
   assert.match(html, /<a href="mailto:2serein7z@163\.com">/, 'the autolink target has no break');
-  assert.match(html, /<a href="https:\/\/a\.example\.com\/very\/long_path">/, 'a link target has no break');
+  assert.match(html, /<a rel="noopener noreferrer" target="_blank" href="https:\/\/a\.example\.com\/very\/long_path">/, 'a link target has no break');
   assert.match(html, /https:\/\/<wbr>a\.<wbr>example\.<wbr>com\/<wbr>very\/<wbr>long_<wbr>path/, 'a URL note breaks after its separators');
   assert.match(html, /Tom&amp;Jerry-and-friends\.<wbr>txt/, 'an entity is not split');
   assert.match(html, /<li[^>]*><span class="am-tree-label">short\.txt<\/span><span class="am-tree-sub">a\.b<\/span>/, 'a short word gets no break');
