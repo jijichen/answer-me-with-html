@@ -120,13 +120,30 @@ function figure(img) {
   return `<figure class="am-figure">${img}${alt ? `<figcaption>${alt}</figcaption>` : ''}</figure>`;
 }
 
+// External links open in a new tab: a page is often read inside an iframe (a chat viewer, a synced-vault preview),
+// where navigating the frame itself to another site fails on X-Frame-Options / CSP frame-ancestors. In-page anchors
+// (#…) still work inside the frame, so they stay without target, and relative links are left alone. A link that
+// already carries target or rel keeps its own attributes; only the missing one is added.
+// A quoted attribute value may hold a > (for example title="a > b"), so the tag match must not end on it.
+const EXTERNAL_ANCHOR = /<a\b(?:[^>"']|"[^"]*"|'[^']*')*>/g;
+export function externalLinks(html) {
+  return String(html ?? '').replace(EXTERNAL_ANCHOR, (tag) => {
+    const href = tag.match(/\bhref=(["'])(.*?)\1/);
+    if (!href || !/^https?:\/\//i.test(href[2])) return tag;
+    let out = tag;
+    if (!/\btarget\s*=/.test(tag)) out = out.replace('<a', '<a target="_blank"');
+    if (!/\brel\s*=/.test(tag)) out = out.replace('<a', '<a rel="noopener noreferrer"');
+    return out;
+  });
+}
+
 function decorate(html) {
-  return html
+  return externalLinks(html
     .replace(/<table data-am-table=/g, '<div class="am-table-wrap"><table data-am-table=')
     .replace(/<table>/g, '<div class="am-table-wrap"><table>')
     .replace(/<\/table>/g, '</table></div>')
     .replace(IMAGE_ONLY, (_, img) => figure(img))
-    .replace(CELL_STATUS, (_, attrs, word, label = '') => `<td${attrs}>${statusHtml(word, label)}</td>`);
+    .replace(CELL_STATUS, (_, attrs, word, label = '') => `<td${attrs}>${statusHtml(word, label)}</td>`));
 }
 
 // CommonMark takes a space in a link destination only inside <…>, so marked would leave ![alt](a b.png) as text. Wrap such a destination; code spans are skipped.
@@ -201,5 +218,5 @@ export function codeSpans(text, { inline: inlineField = false } = {}) {
 }
 
 export function mdInline(text) {
-  return inline.parseInline(wrapSpacedImages(String(text ?? '')));
+  return externalLinks(inline.parseInline(wrapSpacedImages(String(text ?? ''))));
 }

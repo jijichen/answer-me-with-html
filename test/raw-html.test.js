@@ -117,7 +117,7 @@ test('raw html: text-level elements stay', () => {
   assert.equal(page('a <b>bold</b>, <kbd>Ctrl</kbd>+<kbd>C</kbd>, x<sup>2</sup>, H<sub>2</sub>O, line<br>break<wbr>'),
     '<p>a <b>bold</b>, <kbd>Ctrl</kbd>+<kbd>C</kbd>, x<sup>2</sup>, H<sub>2</sub>O, line<br>break<wbr></p>');
   assert.equal(page('<a href="https://x.org">docs</a> and <span class="z">w</span> and <img src="https://x.org/a.png">'),
-    '<p><a href="https://x.org">docs</a> and <span class="z">w</span> and <img src="https://x.org/a.png"></p>');
+    '<p><a rel="noopener noreferrer" target="_blank" href="https://x.org">docs</a> and <span class="z">w</span> and <img src="https://x.org/a.png"></p>');
   assert.match(page('| a | b |\n|---|---|\n| x<br>y | <kbd>q</kbd> |'), /<td>x<br>y<\/td>\n<td><kbd>q<\/kbd><\/td>/);
   assert.equal(page('# Title <i>it</i>'), '<h1>Title <i>it</i></h1>');
   assert.deepEqual(notesOf('<kbd>Ctrl</kbd> <br> <img src="a.png">'), []);
@@ -132,7 +132,7 @@ test('raw html: block elements on lines of their own stay, with Markdown inside'
 
 // ── what is never touched ──
 test('raw html: code, comments, autolinks, Markdown and fences are left alone', () => {
-  assert.equal(page('`<pid>` and <!-- <script> --> and <https://x.org>'), '<p><code>&lt;pid&gt;</code> and <!-- <script> --> and <a href="https://x.org">https://x.org</a></p>');
+  assert.equal(page('`<pid>` and <!-- <script> --> and <https://x.org>'), '<p><code>&lt;pid&gt;</code> and <!-- <script> --> and <a rel="noopener noreferrer" target="_blank" href="https://x.org">https://x.org</a></p>');
   assert.equal(page('    <script>indented code</script>'), '<pre><code>&lt;script&gt;indented code&lt;/script&gt;\n</code></pre>');
   assert.equal(page('```\n<host> <script>\n```'), '<pre><code>&lt;host&gt; &lt;script&gt;\n</code></pre>');
   assert.equal(page('**bold** and _em_ and a < b and 3 <4'), '<p><strong>bold</strong> and <em>em</em> and a &lt; b and 3 &lt;4</p>');
@@ -170,14 +170,16 @@ test('raw html: javascript:, vbscript: and data: links are removed, however they
   assert.deepEqual(notesOf('<a href="javascript:x" onclick="y">t</a>'), ['removed href, onclick from <a> (unsafe URL)']);
 });
 
-test('raw html: https, relative and image data: URLs stay; clean tags come back byte for byte', () => {
+test('raw html: https, relative and image data: URLs stay; clean tags come back byte for byte except an external link, which gains rel', () => {
   const clean = [
-    '<a href="https://x.org/a?b=1&amp;c=2" title="a > b" class=c target=_blank hidden>t</a>',
     '<img src="data:image/png;base64,AAA" alt="x">',
     '<a href="#top">t</a> <a href=\'docs/a.md\'>t</a> <a href=mailto:a@b.c>t</a>',
     '<span style="color: var(--accent)" id="s">t</span>',
   ];
   for (const src of clean) assert.equal(page(`see ${src}`), `<p>see ${src}</p>`);
+  // An external link that already carries target keeps it and only gains the missing rel.
+  assert.equal(page('see <a href="https://x.org/a?b=1&amp;c=2" title="a > b" class=c target=_blank hidden>t</a>'),
+    '<p>see <a rel="noopener noreferrer" href="https://x.org/a?b=1&amp;c=2" title="a > b" class=c target=_blank hidden>t</a></p>');
   assert.equal(page('<a href="data:image/png;base64,AAA">t</a>'), '<p><a>t</a></p>');
   assert.equal(page('see <img src="data:text/html,x">'), '<p>see <img></p>');
   assert.deepEqual(notesOf(clean.join(' ')), []);
