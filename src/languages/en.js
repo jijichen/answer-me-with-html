@@ -32,6 +32,8 @@ export default {
       confirmed: 'suggestion confirmed', untouched: 'not answered; suggested', was: 'was',
       typed: 'Lines that start with ">" are text the reader typed.',
       raw: 'Show the text that gets copied', preview: 'Preview',
+      send: 'Send', sent: 'Sent ✓', notSent: 'Not sent — copied instead',
+      sendHint: 'Send it to the agent through this app; it continues from your choices and comments.', sendRaw: 'Show the text that gets sent',
       count: { answered: 'Answered: {n}', comments: 'Comments: {n}', remarks: 'Remarks: {n}' },
     },
     closeAfter: { closing: 'Closing this tab in {n}s', keep: 'Keep open', closeFailed: 'Reply copied. You can close this tab now.' },

@@ -25,6 +25,8 @@ export default {
       confirmed: 'öneri onaylandı', untouched: 'yanıtlanmadı; önerilen', was: 'önceki',
       typed: '">" ile başlayan satırlar okuyucunun yazdığı metindir.',
       raw: 'Kopyalanacak metni göster', preview: 'Önizleme',
+      send: 'Gönder', sent: 'Gönderildi ✓', notSent: 'Gönderilemedi — bunun yerine kopyalandı',
+      sendHint: 'Bu uygulama üzerinden Agent\'a gönderin; seçimleriniz ve yorumlarınızdan devam eder.', sendRaw: 'Gönderilecek metni göster',
       count: { answered: 'Yanıtlanan: {n}', comments: 'Yorum: {n}', remarks: 'İşaret: {n}' },
     },
     closeAfter: { closing: 'Bu sekme {n} sn içinde kapanacak', keep: 'Açık kalsın', closeFailed: 'Yanıt kopyalandı. Bu sekmeyi artık kapatabilirsiniz.' },
