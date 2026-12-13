@@ -333,8 +333,8 @@ test('rtl: every page carries the reply view, and the copied reply text is uncha
   for (const html of [he, en]) {
     assert.match(html, /am-reply-view/);
     assert.match(html, /function replyViewHtml/);
-    // The sheet draws the reply from the Markdown, which still sits in the textarea under a fold: Copy copies the textarea.
-    assert.match(html, /copyText\(text\.value, copy\)/);
+    // The sheet draws the reply from the Markdown, which still sits in the textarea under a fold: Copy copies the textarea (or sends it to a host, src/runtime/host-reply.js).
+    assert.match(html, /deliver\(text\.value, copy\)/);
   }
   // The rules are in base.css for both directions; the old right-to-left switch that hid the textarea is gone.
   assert.match(BASE_CSS, /\n\.am-reply-view \{/);

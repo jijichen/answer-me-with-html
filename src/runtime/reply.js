@@ -4,6 +4,7 @@
 // with an "am-remark-change" event on the document.
 // The Reply sheet shows the reply drawn (replyViewHtml) with the Markdown that Copy copies under a fold. Once the reader has given any
 // input, a bar at the bottom of the page shows the counts and copies the reply in one click, so there is no trip to the top-right button.
+// Inside an app that accepts replies (host-reply.js), both buttons send the reply to that app instead of copying it.
 const replyBtn = document.querySelector('[data-am="reply"]');
 const COMMENT_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>';
 if (replyBtn) {
@@ -169,6 +170,7 @@ if (replyBtn) {
   close.textContent = ui.close;
   document.body.append(sheet);
 
+  const pageTitle = () => textOf(document.querySelector('.am-head h1')) ?? document.title;
   const compose = () => {
     const decisions = asks.map((ask) => ({
       panel: panelOf(ask).id,
@@ -180,7 +182,7 @@ if (replyBtn) {
     const comments = [...boxes].map(([id, box]) => ({ panel: id, title: panelOf(box).title, text: box.value }));
     const remarks = window.__amRemarkData?.() ?? [];
     const empty = !decisions.length && !comments.some((c) => c.text.trim()) && !remarks.length;
-    const title = textOf(document.querySelector('.am-head h1')) ?? document.title;
+    const title = pageTitle();
     return empty ? '' : replyText({ title, decisions, comments, remarks, ui, rtl: document.documentElement.dir === 'rtl' });
   };
 
@@ -188,7 +190,8 @@ if (replyBtn) {
   // textarea, because the sheet's own textarea can sit inside a closed fold, where it cannot be selected.
   // That fallback reports whether it worked. When it does not, the text stays selected (so Cmd/Ctrl+C still copies it) and the
   // button says what to do instead of showing the "Copied ✓" label the reader cannot trust.
-  const copyText = async (str, btn) => {
+  // The button then shows `done` for a moment.
+  const copyText = async (str, btn, done = ui.done) => {
     stuck?.remove();
     stuck = null;
     try {
@@ -212,13 +215,25 @@ if (replyBtn) {
       if (!copied) {
         stuck = tmp;
         btn.textContent = ui.copyFailed;
-        setTimeout(() => { btn.textContent = ui.copy; }, 3000);
+        setTimeout(() => { btn.textContent = idle(); }, 3000);
         return;
       }
       tmp.remove();
     }
-    btn.textContent = ui.done;
-    setTimeout(() => { btn.textContent = ui.copy; }, 1400);
+    btn.textContent = done;
+    setTimeout(() => { btn.textContent = idle(); }, done === ui.done ? 1400 : 3000);
+  };
+
+  const idle = () => (host.accepts ? host.label || ui.send : ui.copy);
+  // To the host when it accepts replies, else to the clipboard. A reply the host did not take is copied, so it is never lost.
+  const deliver = async (str, btn) => {
+    if (!host.accepts) return copyText(str, btn);
+    btn.disabled = true; // a second click would send the reply twice
+    const ok = await host.send({ title: pageTitle(), markdown: str });
+    btn.disabled = false;
+    if (!ok) return copyText(str, btn, ui.notSent);
+    btn.textContent = ui.sent;
+    setTimeout(() => { btn.textContent = idle(); }, 1400);
   };
 
   const open = () => {
@@ -238,7 +253,7 @@ if (replyBtn) {
   close.addEventListener('click', () => (sheet.close ? sheet.close() : sheet.removeAttribute('open')));
   // A failed copy leaves the text selected for Cmd/Ctrl+C; closing the sheet drops that textarea.
   sheet.addEventListener('close', () => { stuck?.remove(); stuck = null; });
-  copy.addEventListener('click', () => copyText(text.value, copy));
+  copy.addEventListener('click', () => deliver(text.value, copy));
 
   const bar = Object.assign(document.createElement('div'), { className: 'am-reply-bar', hidden: true });
   bar.setAttribute('role', 'region');
@@ -248,9 +263,16 @@ if (replyBtn) {
   const preview = Object.assign(document.createElement('button'), { type: 'button', className: 'am-btn', textContent: ui.preview });
   const barCopy = Object.assign(document.createElement('button'), { type: 'button', className: 'am-btn am-btn--reply', textContent: ui.copy });
   preview.addEventListener('click', open);
-  barCopy.addEventListener('click', () => copyText(compose(), barCopy));
+  barCopy.addEventListener('click', () => deliver(compose(), barCopy));
   bar.append(summary, preview, barCopy);
   document.body.append(bar);
+
+  const host = connectHost(() => {
+    copy.textContent = idle();
+    barCopy.textContent = idle();
+    sheet.querySelector('span').textContent = ui.sendHint;
+    sheet.querySelector('summary').textContent = ui.sendRaw;
+  });
 
   // The bar shows only the counts that are above zero, and only once there is any input at all.
   refreshBar = () => {
