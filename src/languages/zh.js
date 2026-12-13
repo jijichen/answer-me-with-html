@@ -33,6 +33,8 @@ export default {
       confirmed: '确认了建议', untouched: '未作答，建议', was: '原为',
       typed: '以 ">" 开头的行是读者输入的文字。',
       raw: '查看将复制的文本', preview: '预览',
+      send: '发送', sent: '已发送 ✓', notSent: '发送失败 — 已改为复制',
+      sendHint: '通过当前应用发给 Agent，它会按你的选择和意见继续。', sendRaw: '查看将发送的文本',
       count: { answered: '已作答 {n} 项', comments: '评论 {n} 条', remarks: '标注 {n} 处' },
     },
     closeAfter: { closing: '{n} 秒后关闭此标签页', keep: '保持打开', closeFailed: '回复已复制，现在可以关闭此标签页。' },
