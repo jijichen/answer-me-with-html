@@ -30,13 +30,17 @@ Memcached  | 9   | 31
 - line: each row is a position on the horizontal axis, each series is a line with a dot on every point. With one series and up to 12 points every point carries its value; otherwise only the highlighted row does.
 - pie: one number on each row (a series name line may give one name), 0 or more, at least one above 0, up to ${MAX_ROWS.pie} slices. Slices start at 12 o'clock and go clockwise in the order written. A list beside the donut shows each slice's value and percentage; the total is in the middle. With unit=% the values are the shares: no second percentage, no total.
 - Numbers are plain: an optional + or -, digits, an optional decimal point. bar and line draw a negative value below the zero line. A bar axis starts at 0; a line axis may start above 0, but starts at 0 when the smallest value is a third of the largest or less, or the values reach 0.
-- unit=% (or ms, KB) is added to the axis and the value labels as it is; unit=" ms" gives a space. The panel title is the chart title, so there is no title=.
+- unit=% (or ms, KB) is added to the axis and the value labels as it is; unit=" ms" gives a space. A word unit with no leading space, such as unit=cases, is a warning. The panel title is the chart title, so there is no title=.
 - * before a label highlights the row. bar: with one series its bar uses the accent color, with several it keeps its series colors, and the other rows turn gray. line: the row's points are larger and carry their value, with a thin dashed guide line (several series: the values in a column beside it); the lines keep their colors. pie: the slice keeps its color and the other slices turn gray.
 - With more than one series the chart has a legend. Up to 12 bars carry their value; a collapsed table under the chart holds all the numbers.`,
   example: '```chart bar unit=ms\n       | p50 | p95\n* Redis     | 12  | 40\nMemcached   | 9   | 31\nPostgres    | 28  | 95\n```',
-  render(text, { args = '', dir = 'ltr', ui, video } = {}) {
+  render(text, { args = '', dir = 'ltr', ui, video, warn } = {}) {
     const options = parseOptions(args);
     const data = parseChart(text, options.type);
+    if (isGluedWord(options.unit)) {
+      const value = data.rows[0].values[0];
+      warn?.({ line: 0, message: `unit=${options.unit} has no leading space, so a value shows as "${value}${options.unit}"; write unit=" ${options.unit}" for "${value} ${options.unit}"` });
+    }
     const words = { ...EN_WORDS, ...ui?.chart };
     const label = diagramLabel({ ...ui, chart: words.name }, 'chart', data.rows.map((r) => r.label));
     const svg = draw(options, data, { dir, label });
@@ -46,6 +50,9 @@ Memcached  | 9   | 31
 };
 
 const draw = ({ type, horizontal, unit }, data, ctx) => (type === 'line' ? drawLines(data, { unit, ...ctx }) : type === 'pie' ? drawPie(data, { unit, ...ctx }) : drawBars(data, { horizontal, unit, ...ctx }));
+
+const UNIT_SYMBOLS = new Set(['ms', 'us', 'µs', 'ns', 'min', 'kb', 'mb', 'gb', 'tb', 'pb', 'kib', 'mib', 'gib', 'tib', 'px', 'em', 'rem', 'pt', 'hz', 'khz', 'mhz', 'ghz', 'fps', 'qps', 'rps', 'rpm', 'bps', 'kbps', 'mbps', 'gbps', 'db', 'kg', 'km', 'cm', 'mm']);
+const isGluedWord = (unit) => /^\p{L}{2,}$/u.test(unit) && !UNIT_SYMBOLS.has(unit.toLowerCase());
 
 // { type, horizontal, unit } from the words after chart: bar, horizontal, unit=ms.
 export function parseOptions(args) {
