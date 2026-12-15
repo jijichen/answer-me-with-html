@@ -5307,16 +5307,16 @@ var math = mathExtension({ enabled: () => mathOn, note: (at3, message) => sink?.
 marked.use(math);
 inline.use(math);
 var STATUS = {
-  ok: { cls: "ok", icon: "\u2713" },
-  no: { cls: "no", icon: "\u2717" },
-  warn: { cls: "warn", icon: "!" }
+  ok: { cls: "ok", icon: "\u2713", name: "ok" },
+  no: { cls: "no", icon: "\u2717", name: "no" },
+  warn: { cls: "warn", icon: "!", name: "warning" }
 };
 var STATUS_ALIAS = { "\u2713": "ok", "\u2714": "ok", "\u2717": "no", "\u2718": "no", "\u26A0": "warn" };
 function statusHtml(word, label = "") {
   const kind2 = STATUS[STATUS_ALIAS[word] ?? word];
   if (!kind2) return null;
   const text2 = label.trim();
-  return `<span class="am-status am-status--${kind2.cls}"><span class="am-status-icon" aria-hidden="true">${kind2.icon}</span>${text2 ? `<span class="am-status-text">${text2}</span>` : ""}</span>`;
+  return `<span class="am-status am-status--${kind2.cls}"><span class="am-status-icon" role="img" aria-label="${kind2.name}">${kind2.icon}</span>${text2 ? `<span class="am-status-text">${text2}</span>` : ""}</span>`;
 }
 var IMAGE_ONLY = /<p>\s*(<img\b[^>]*>)\s*<\/p>/g;
 var CELL_STATUS = /<td([^>]*)>\s*(ok|no|warn|✓|✔|✗|✘|⚠)(?:\s+((?:(?!<\/?td\b)[\s\S])*?))?\s*<\/td>/g;
