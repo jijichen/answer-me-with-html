@@ -100,6 +100,7 @@ export function parseDocLoose(source, { defaults = {}, choices = {} } = {}) {
   const wrapped = dropLeadWrapper(extractTitle(sections.intro, meta));
   const intro = dropLeadLabel(wrapped.intro);
   const panels = assignIds(sections.panels);
+  noteIdMistakes(sections.panels, panels, notes);
   return { doc: { meta, intro, panels }, errors, notes: notes.filter((n) => n.line !== wrapped.line) };
 }
 
@@ -444,6 +445,30 @@ function assignIds(panels) {
     return id;
   };
   return panels.map((p) => (p.id ? p : { ...p, id: nextFree() }));
+}
+
+const LETTER_IN_TITLE = /^([B-HJ-Z]|[A-Z][0-9]{1,2})\s+\p{Ll}/u;
+const seriesRank = (id) => {
+  if (/^[A-Z]$/.test(id)) return id.charCodeAt(0) - 65;
+  const n = Number(id.match(/^P([0-9]{2})$/)?.[1]);
+  return n >= 27 ? n - 1 : -1;
+};
+
+function noteIdMistakes(written, panels, notes) {
+  panels.forEach((panel, i) => {
+    const letter = !written[i].id && panel.title.match(LETTER_IN_TITLE)?.[1];
+    if (letter) notes.push({ line: panel.line, message: `"${panel.heading}" keeps ${letter} in the title, because the word after it starts with a lowercase letter, so the panel gets the ID ${panel.id}. To make ${letter} the ID, start the title with a capital letter or \`code\`.` });
+  });
+  let top = null;
+  for (const panel of panels) {
+    const rank = seriesRank(panel.id);
+    if (rank < 0) continue;
+    if (top && rank < seriesRank(top.id)) {
+      notes.push({ line: panel.line, message: `the panel IDs are out of order: ${panels.map((p) => p.id).join(', ')}. ${panel.id} comes after ${top.id}. Put the panels in ID order, or remove the IDs you wrote and let the page assign them.` });
+      return;
+    }
+    top = panel;
+  }
 }
 
 // Strip an unquoted trailing # comment; a # inside quotes is kept (title: "Issue #123").
