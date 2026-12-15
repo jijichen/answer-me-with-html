@@ -341,6 +341,23 @@ ${fillerEn('B', 1)}
 ${fillerEn('C', 2)}
 `;
 
+// One header meta value with no break point: a 64-character hash, and a 40-character commit id.
+const longMeta = (template) => `---
+template: ${template}
+title: Long meta value
+lang: en
+sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+commit: da39a3ee5e6b4b0d3255bfef95601890afd80709
+---
+One paragraph.
+
+## A Note
+Text.
+
+${fillerEn('B', 1)}
+${fillerEn('C', 2)}
+`;
+
 const LONG_API = `---
 title: Long API target
 cols: 3
@@ -517,6 +534,11 @@ before(() => {
   const longStatus = join(tmp, 'drafts', 'long-status.en.md');
   writeFileSync(longStatus, LONG_STATUS);
   special['long-status.en'] = render(longStatus, 'long-status.en');
+  for (const template of ['doc', 'sheet']) {
+    const longMetaSrc = join(tmp, 'drafts', `long-meta-${template}.en.md`);
+    writeFileSync(longMetaSrc, longMeta(template));
+    special[`long-meta-${template}.en`] = render(longMetaSrc, `long-meta-${template}.en`);
+  }
   const longApi = join(tmp, 'drafts', 'long-api.en.md');
   writeFileSync(longApi, LONG_API);
   special['long-api.en'] = render(longApi, 'long-api.en');
@@ -780,6 +802,23 @@ test('e2e: one long unbroken status note wraps inside its badge instead of stick
     })()`);
     assert.ok(box.right <= 1, `@${width}px: the note ends inside its box, ${box.right}px past it`);
     assert.ok(box.lines >= 2, `@${width}px: the note wrapped onto more than one line`);
+  }
+});
+
+test('e2e: a long unbroken value in the header meta line wraps, so the page is as wide as the window', { skip: SKIP, timeout: 60000 }, async () => {
+  if (!cdp) await launch();
+  for (const template of ['doc', 'sheet']) {
+    for (const width of [PHONE, DESKTOP]) {
+      await open(special[`long-meta-${template}.en`].file, width);
+      if (template === 'sheet' && width > 760) await waitFor(SETTLED, `long-meta-${template}.en to lay out at ${width}px`);
+      const m = await evaluate(`(() => {
+        const head = document.querySelector('.am-head').getBoundingClientRect();
+        const right = Math.max(...[...document.querySelectorAll('.am-head-meta > span')].map((s) => s.getBoundingClientRect().right));
+        return { page: document.documentElement.scrollWidth, window: innerWidth, past: right - head.right };
+      })()`);
+      assert.equal(m.page, m.window, `${template} @${width}px: the page is ${m.page}px wide in a ${m.window}px window`);
+      assert.ok(m.past <= 1, `${template} @${width}px: the meta line ends ${m.past}px past the header`);
+    }
   }
 });
 
