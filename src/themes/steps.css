@@ -10,11 +10,12 @@
 .am-steps .am-diagram svg { max-width: 100%; height: auto; }
 /* The pair is in the order of the draft. Stacked, the diagram always comes first; side by side the order of the draft shows. */
 .am-steps-pair > .am-steps-diagram { order: -1; }
-/* Side by side from about 720px of block width: the diagram takes what it needs, up to 45%; a walkthrough (no diagram) stays one column. */
+/* Side by side from about 720px of block width: the diagram takes what it needs, up to 45%; a walkthrough (no diagram) stays one column.
+   A diagram that would scroll sideways in that column stays stacked (am-stacked, set by src/runtime/layout-dom.js). */
 @container (min-width: 720px) {
-  .am-steps-pair > .am-steps-diagram { order: 0; }
-  .am-steps-pair:has(> .am-steps-diagram:first-child) { grid-template-columns: fit-content(45%) minmax(0, 1fr); }
-  .am-steps-pair:has(> .am-steps-diagram:last-child) { grid-template-columns: minmax(0, 1fr) fit-content(45%); }
+  .am-steps-pair:where(:not(.am-stacked)) > .am-steps-diagram { order: 0; }
+  .am-steps-pair:where(:not(.am-stacked)):has(> .am-steps-diagram:first-child) { grid-template-columns: fit-content(45%) minmax(0, 1fr); }
+  .am-steps-pair:where(:not(.am-stacked)):has(> .am-steps-diagram:last-child) { grid-template-columns: minmax(0, 1fr) fit-content(45%); }
 }
 
 /* A long line wraps under its own text, so the linked code never scrolls sideways; the number stays in the gutter (a hanging indent). */

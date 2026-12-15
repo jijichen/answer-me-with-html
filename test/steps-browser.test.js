@@ -39,6 +39,27 @@ const one = `---\nlang: en\nstyle: off\n---\n## A Panel\n\n${CODE}\n\n${FLOW}\n\
 // The same panel on a right-to-left page: its steps text is the same, the labels and the keys mirror.
 const hebrew = `---\nlang: he\nstyle: off\n---\n## A Panel\n\n${PANEL}\n`;
 
+// A drawing whose floor (75% of its natural width) is wider than the side column of a doc page at 1280px: seven actors, long subtitles.
+const WIDE_FLOW = `\`\`\`flow TB
+(Ticket) -> [Agent]: assigned
+[Agent] -> [Patch | changes the parser cleanup, not the writer]: writes, tags close-on-merge
+[Checker] -> [Patch | changes the parser cleanup, not the writer]: tests on devices
+*[Checker] -> (Failure continues, posted nowhere)
+[Maintainer] -> [Real fix | changes the writer]: writes, in review
+[Maintainer] -> [Patch | changes the parser cleanup, not the writer]: accepts as hardening
+*[Patch | changes the parser cleanup, not the writer] -> (Ticket closed as fixed): merges
+\`\`\``;
+const WIDE_STEPS = `\`\`\`steps
+Ticket: A bot files the ticket. The agent takes it.
+Agent: The agent writes a patch for the same pattern in another place.
+Patch: The patch is tagged to close the ticket when it merges.
+Checker: The checker runs the failing case 5 times. It still fails.
+Failure continues, posted nowhere: The checker posts nothing.
+Maintainer: The maintainer writes the real fix and accepts the patch.
+Ticket closed as fixed: The patch merges and closes the ticket.
+\`\`\``;
+const wide = (head, more = '') => `---\nlang: en\nstyle: off\n${head}---\n## A Panel\n\n${WIDE_FLOW}\n\n${WIDE_STEPS}\n${more}`;
+
 let tmp;
 let chrome;
 let cdp;
@@ -113,6 +134,9 @@ before(async () => {
     longExplain: renderDoc(longExplain, {}, {}).html,
     two: renderDoc(`${page('template: sheet\ncols: 2\n', '')}\n## Beside\n\n${PANEL}\n`, {}, {}).html,
     wide: renderDoc(page('template: sheet\ncols: 2\n', '{span=2}'), {}, {}).html,
+    wideDoc: renderDoc(wide('template: doc\n'), {}, {}).html,
+    wideSheet: renderDoc(wide('template: sheet\ncols: 1\n'), {}, {}).html,
+    wideRow: renderDoc(wide('template: sheet\ncols: 2\n', `\n## B Beside\n\n${'Plain text beside the steps block. '.repeat(12)}\n`), {}, {}).html,
   })) {
     files[name] = join(tmp, `${name}.html`);
     writeFileSync(files[name], html);
@@ -337,6 +361,64 @@ test('the layout follows the block width: side by side from 720px, stacked below
   assert.equal((await layout()).side, false, 'a half-width panel in a wide window is stacked');
   await load('wide', { width: 1300 });
   assert.equal((await layout()).side, true, 'a panel of two columns is side by side');
+});
+
+// Where the diagram of the first steps block sits, and whether it scrolls sideways.
+const PAIR = `(() => {
+  const pair = document.querySelector('.am-steps-pair');
+  const box = pair.querySelector('.am-steps-diagram').getBoundingClientRect();
+  const list = pair.querySelector('.am-steps-list').getBoundingClientRect();
+  const fig = pair.querySelector('.am-steps-diagram > .am-diagram');
+  return {
+    side: list.top < box.bottom && box.top < list.bottom && list.left !== box.left,
+    diagramFirst: box.bottom <= list.top + 1,
+    fullWidth: Math.abs(box.width - pair.clientWidth) <= 1,
+    scroll: fig.scrollWidth - fig.clientWidth,
+  };
+})()`;
+const resize = async (width) => {
+  await send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
+  await sleep(400);
+};
+
+test('a diagram whose floor does not fit beside its list stacks above it at full width, with no sideways scroll', { skip: SKIP, timeout: 120000 }, async () => {
+  // stacked: true where the block is too narrow for the pair; null where the sheet planner picks the panel width.
+  for (const [name, width, stacked] of [['wideDoc', 1280, true], ['wideSheet', 1280, true], ['wideSheet', 1000, true], ['wideRow', 1440, null], ['wideRow', 1100, null]]) {
+    await load(name, { width });
+    await sleep(300);
+    const m = await evaluate(PAIR);
+    assert.ok(m.scroll <= 1, `${name} @${width}px: the diagram scrolls ${m.scroll}px sideways`);
+    if (stacked) assert.equal(m.side, false, `${name} @${width}px: the pair is stacked`);
+    if (!m.side) {
+      assert.equal(m.diagramFirst, true, `${name} @${width}px: the diagram is above the list`);
+      assert.equal(m.fullWidth, true, `${name} @${width}px: the diagram takes the full width of the block`);
+    }
+  }
+});
+
+test('the same pair is side by side when the floor fits the side column, and follows a resize both ways', { skip: SKIP, timeout: 120000 }, async () => {
+  await load('wideSheet', { width: 2000 });
+  const roomy = await evaluate(PAIR);
+  assert.equal(roomy.side, true, 'side by side at 2000px');
+  assert.ok(roomy.scroll <= 1, `no sideways scroll at 2000px (${roomy.scroll}px)`);
+  await resize(1280);
+  const narrow = await evaluate(PAIR);
+  assert.equal(narrow.side, false, 'stacked after a resize to 1280px');
+  assert.ok(narrow.scroll <= 1, `no sideways scroll after a resize to 1280px (${narrow.scroll}px)`);
+  await resize(2000);
+  assert.equal((await evaluate(PAIR)).side, true, 'side by side again after a resize to 2000px');
+});
+
+test('a stacked pair keeps its step buttons: Next and Previous move, a click on an item selects it', { skip: SKIP, timeout: 120000 }, async () => {
+  await load('wideDoc', { width: 1280 });
+  await click('.am-steps-bar [data-steps="next"]');
+  assert.match((await evaluate(STATE)).count, /Step 1 of 7/);
+  await click('.am-steps-bar [data-steps="next"]');
+  assert.match((await evaluate(STATE)).count, /Step 2 of 7/);
+  await click('.am-steps-bar [data-steps="prev"]');
+  assert.match((await evaluate(STATE)).count, /Step 1 of 7/);
+  await click('.am-steps .am-node[data-link="3"]');
+  assert.match((await evaluate(STATE)).count, /Step 4 of 7/);
 });
 
 test('long lines wrap inside the linked code with no sideways scroll', { skip: SKIP, timeout: 120000 }, async () => {

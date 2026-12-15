@@ -37,8 +37,22 @@ for (const alt of document.querySelectorAll('.am-diagram > template.am-alt-tb'))
   alt.content.replaceChildren(svg.cloneNode(true));
   svg.replaceWith(swapped);
 }
+// A pair marked data-am-stack (a steps block) puts a diagram beside other content. Where the diagram would scroll sideways there at its
+// floor, the pair stacks instead (am-stacked), so the diagram gets the full width. The test runs side by side, so a pair with room
+// again goes back beside its partner. The sheet planner measures the plain pair: restore() takes the class off.
+const stackPairs = (root = document) => {
+  for (const pair of root.querySelectorAll('[data-am-stack]')) {
+    pair.classList.remove('am-stacked');
+    pair.classList.toggle('am-stacked', [...pair.querySelectorAll('.am-diagram')].some((fig) => fig.scrollWidth > fig.clientWidth + 1));
+  }
+};
 floorDiagrams();
-addEventListener('am-scale', floorDiagrams);
+stackPairs();
+addEventListener('am-scale', () => {
+  floorDiagrams();
+  stackPairs();
+});
+addEventListener('resize', () => stackPairs());
 
 const grid = document.querySelector('.am-grid');
 const panels = grid ? [...grid.children].filter((el) => el.classList.contains('am-panel')) : [];
@@ -72,6 +86,7 @@ if (panels.length > 1) {
     for (const box of grid.querySelectorAll(':scope > .am-col')) box.replaceWith(...box.children);
     for (const el of original.keys()) restoreStyle(el);
     for (const table of tables) table.classList.remove('am-table-fit');
+    for (const pair of grid.querySelectorAll('[data-am-stack]')) pair.classList.remove('am-stacked');
     floorDiagrams();
   };
 
@@ -240,6 +255,7 @@ if (panels.length > 1) {
         apply(plan, gap);
         capDiagrams(plan.maxScale);
         fitTables();
+        stackPairs(grid);
         laidOut = containerWidth();
       }
       // The width never settled: columns planned for another width would overflow or leave gaps, so show the plain grid.

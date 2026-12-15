@@ -137,7 +137,7 @@ export function stepsBlock(pair, steps, ui, mode = 'code') {
   const explain = mode === 'explain';
   const hint = explain ? t.hintExplain ?? en.ui.steps.hintExplain : t.hint;
   const after = explain ? '' : stepsList(steps, ui);
-  return `<div class="am-steps"${explain ? ' data-mode="explain"' : ''} data-steps="${m}" data-count="${esc(t.count)}" data-idle="${esc(fill(t.idle, { m }))}" data-prev="${esc(t.prev)}" data-next="${esc(t.next)}" data-hint="${esc(hint)}" data-bar="${esc(t.bar)}"><div class="am-steps-pair">${pair}</div>${after}</div>`;
+  return `<div class="am-steps"${explain ? ' data-mode="explain"' : ''} data-steps="${m}" data-count="${esc(t.count)}" data-idle="${esc(fill(t.idle, { m }))}" data-prev="${esc(t.prev)}" data-next="${esc(t.next)}" data-hint="${esc(hint)}" data-bar="${esc(t.bar)}"><div class="am-steps-pair" data-am-stack>${pair}</div>${after}</div>`;
 }
 
 // The lines a step covers, for a message: "line 9" or "lines 14-16".

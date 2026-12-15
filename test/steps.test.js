@@ -395,7 +395,7 @@ test('explain mode: a diagram with no code block gets the list as its other side
   assert.match(root, /data-hint="Click an item or a step; ← → to move, Esc to clear"/);
   // The list is inside the pair, once, and the code-mode list is not added after it.
   assert.equal(html.match(/<ol class="am-steps-list/g).length, 1);
-  const pair = html.match(/<div class="am-steps-pair">([\s\S]*?)<\/ol><\/div><\/div>/)[1];
+  const pair = html.match(/<div class="am-steps-pair" data-am-stack>([\s\S]*?)<\/ol><\/div><\/div>/)[1];
   assert.match(pair, /<ol class="am-steps-list am-steps-list--explain"/);
   const entries = [...pair.matchAll(/<div class="am-steps-entry" data-link="(\d)">([\s\S]*?)<\/div>/g)];
   assert.deepEqual(entries.map((m) => m[1]), ['0', '1', '2']);

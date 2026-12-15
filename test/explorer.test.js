@@ -107,7 +107,7 @@ test('explorer: a level reads heading, its own text, its diagram, then the numbe
 
 test('explorer: the diagram is stacked above the list and its items carry the step numbers', () => {
   const level = levelHtml(renderDoc(EXAMPLE, {}, {}).html, 'A');
-  assert.match(level, /<div class="am-steps-pair"><div class="am-steps-diagram">[\s\S]*<\/svg><\/figure><\/div><ol class="am-steps-list am-steps-list--explain"/);
+  assert.match(level, /<div class="am-steps-pair" data-am-stack><div class="am-steps-diagram">[\s\S]*<\/svg><\/figure><\/div><ol class="am-steps-list am-steps-list--explain"/);
   assert.match(level, /data-mode="explain"/);
   const linked = [...level.matchAll(/<g class="am-node[^"]*" data-key="([^"]*)"[^>]*>/g)].map(([tag, key]) => [key, tag.match(/data-link="(\d+)"/)?.[1]]).filter(([, link]) => link !== undefined);
   assert.deepEqual(linked, [['Storefront', '0'], ['Checkout API', '1'], ['Payments', '2'], ['Fulfilment', '3']]);
