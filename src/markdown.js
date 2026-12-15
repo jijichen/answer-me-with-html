@@ -96,9 +96,9 @@ marked.use(math);
 inline.use(math);
 
 const STATUS = {
-  ok: { cls: 'ok', icon: '✓' },
-  no: { cls: 'no', icon: '✗' },
-  warn: { cls: 'warn', icon: '!' },
+  ok: { cls: 'ok', icon: '✓', name: 'ok' },
+  no: { cls: 'no', icon: '✗', name: 'no' },
+  warn: { cls: 'warn', icon: '!', name: 'warning' },
 };
 const STATUS_ALIAS = { '✓': 'ok', '✔': 'ok', '✗': 'no', '✘': 'no', '⚠': 'warn' };
 
@@ -106,7 +106,7 @@ export function statusHtml(word, label = '') {
   const kind = STATUS[STATUS_ALIAS[word] ?? word];
   if (!kind) return null;
   const text = label.trim();
-  return `<span class="am-status am-status--${kind.cls}"><span class="am-status-icon" aria-hidden="true">${kind.icon}</span>${text ? `<span class="am-status-text">${text}</span>` : ''}</span>`;
+  return `<span class="am-status am-status--${kind.cls}"><span class="am-status-icon" role="img" aria-label="${kind.name}">${kind.icon}</span>${text ? `<span class="am-status-text">${text}</span>` : ''}</span>`;
 }
 
 // A paragraph that holds only an image becomes a figure; the alt text is its caption.

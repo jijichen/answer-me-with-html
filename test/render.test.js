@@ -98,7 +98,7 @@ test('render: the header has title, subtitle, extra meta and intro', () => {
 
 test('render: status words in tables render as badges', () => {
   const { html } = renderDoc(SRC);
-  assert.match(html, /am-status--ok"><span class="am-status-icon" aria-hidden="true">✓<\/span><span class="am-status-text">已批准<\/span><\/span>/);
+  assert.match(html, /am-status--ok"><span class="am-status-icon" role="img" aria-label="ok">✓<\/span><span class="am-status-text">已批准<\/span><\/span>/);
   assert.match(html, /am-status--no/);
   assert.match(html, /am-table-wrap/);
 });
@@ -125,12 +125,12 @@ test('render: embedded images are responsive and open an enlarged view', () => {
 
 test('render: a status word may be followed by inline HTML; only a leading word is a status', () => {
   const html = md('| a | b |\n|---|---|\n| ok shared with `page.js` | warn **slow** and *rare* |\n| no see [docs](https://x.org) | noted `x` |\n| uses ok `y` | ✓ |');
-  assert.match(html, /<td><span class="am-status am-status--ok"><span class="am-status-icon" aria-hidden="true">✓<\/span><span class="am-status-text">shared with <code>page.js<\/code><\/span><\/span><\/td>/);
-  assert.match(html, /am-status--warn"><span class="am-status-icon" aria-hidden="true">!<\/span><span class="am-status-text"><strong>slow<\/strong> and <em>rare<\/em><\/span><\/span><\/td>/);
-  assert.match(html, /am-status--no"><span class="am-status-icon" aria-hidden="true">✗<\/span><span class="am-status-text">see <a rel="noopener noreferrer" target="_blank" href="https:\/\/x.org">docs<\/a><\/span><\/span><\/td>/);
+  assert.match(html, /<td><span class="am-status am-status--ok"><span class="am-status-icon" role="img" aria-label="ok">✓<\/span><span class="am-status-text">shared with <code>page.js<\/code><\/span><\/span><\/td>/);
+  assert.match(html, /am-status--warn"><span class="am-status-icon" role="img" aria-label="warning">!<\/span><span class="am-status-text"><strong>slow<\/strong> and <em>rare<\/em><\/span><\/span><\/td>/);
+  assert.match(html, /am-status--no"><span class="am-status-icon" role="img" aria-label="no">✗<\/span><span class="am-status-text">see <a rel="noopener noreferrer" target="_blank" href="https:\/\/x.org">docs<\/a><\/span><\/span><\/td>/);
   assert.match(html, /<td>noted <code>x<\/code><\/td>/);
   assert.match(html, /<td>uses ok <code>y<\/code><\/td>/);
-  assert.match(html, /aria-hidden="true">✓<\/span><\/span><\/td>/);
+  assert.match(html, /role="img" aria-label="ok">✓<\/span><\/span><\/td>/);
   assert.equal(html.match(/am-status--/g).length, 4);
 });
 
