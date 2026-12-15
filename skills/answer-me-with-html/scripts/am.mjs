@@ -5335,8 +5335,26 @@ function externalLinks(html) {
     return out;
   });
 }
+var PROSE_STATUS = new RegExp("<(?:p|li)>\\s*(ok|no|warn)\\s+((?:<[^>]+>)*\\p{Lu}[^<\\n]*)", "gu");
+var MARK = { ok: "\u2713", no: "\u2717", warn: "\u26A0" };
+var plainText = (html) => html.replace(/<[^>]+>/g, "");
+function noteProseStatus(html) {
+  for (const [, word, rest] of html.matchAll(PROSE_STATUS)) {
+    const start = `${word} ${plainText(rest)}`;
+    note(start, `"${start.length > 40 ? `${start.slice(0, 37)}...` : start}" opens with the status word "${word}", which makes a badge only in a table cell, so the page shows the word as text. Write ${MARK[word]} for the mark, or remove the word`);
+  }
+}
+function noteNoPhrase(word, label) {
+  const text2 = plainText(label).trim();
+  if (word !== "no" || !new RegExp("^\\p{Ll}", "u").test(text2) || /^not\b/.test(text2)) return;
+  note(`no ${text2}`, `the table cell "no ${text2}" shows as the status \u2717 ${text2}. To keep the words, write "No ${text2}"; to keep the status, write "\u2717 ${text2}"`);
+}
 function decorate(html) {
-  return externalLinks(html.replace(/<table data-am-table=/g, '<div class="am-table-wrap"><table data-am-table=').replace(/<table>/g, '<div class="am-table-wrap"><table>').replace(/<\/table>/g, "</table></div>").replace(IMAGE_ONLY, (_2, img) => figure(img)).replace(CELL_STATUS, (_2, attrs, word, label = "") => `<td${attrs}>${statusHtml(word, label)}</td>`));
+  noteProseStatus(html);
+  return externalLinks(html.replace(/<table data-am-table=/g, '<div class="am-table-wrap"><table data-am-table=').replace(/<table>/g, '<div class="am-table-wrap"><table>').replace(/<\/table>/g, "</table></div>").replace(IMAGE_ONLY, (_2, img) => figure(img)).replace(CELL_STATUS, (_2, attrs, word, label = "") => {
+    noteNoPhrase(word, label);
+    return `<td${attrs}>${statusHtml(word, label)}</td>`;
+  }));
 }
 var SPACED_IMAGE = /(`[^`\n]*`)|(!\[[^\]\n]*\]\()\s*((?:[^()<>"\n]|\([^()<>"\n]*\))*?)(\s+"[^"\n]*")?\s*\)/g;
 function wrapSpacedImages(text2) {
@@ -10281,13 +10299,17 @@ Memcached  | 9   | 31
 - line: each row is a position on the horizontal axis, each series is a line with a dot on every point. With one series and up to 12 points every point carries its value; otherwise only the highlighted row does.
 - pie: one number on each row (a series name line may give one name), 0 or more, at least one above 0, up to ${MAX_ROWS.pie} slices. Slices start at 12 o'clock and go clockwise in the order written. A list beside the donut shows each slice's value and percentage; the total is in the middle. With unit=% the values are the shares: no second percentage, no total.
 - Numbers are plain: an optional + or -, digits, an optional decimal point. bar and line draw a negative value below the zero line. A bar axis starts at 0; a line axis may start above 0, but starts at 0 when the smallest value is a third of the largest or less, or the values reach 0.
-- unit=% (or ms, KB) is added to the axis and the value labels as it is; unit=" ms" gives a space. The panel title is the chart title, so there is no title=.
+- unit=% (or ms, KB) is added to the axis and the value labels as it is; unit=" ms" gives a space. A word unit with no leading space, such as unit=cases, is a warning. The panel title is the chart title, so there is no title=.
 - * before a label highlights the row. bar: with one series its bar uses the accent color, with several it keeps its series colors, and the other rows turn gray. line: the row's points are larger and carry their value, with a thin dashed guide line (several series: the values in a column beside it); the lines keep their colors. pie: the slice keeps its color and the other slices turn gray.
 - With more than one series the chart has a legend. Up to 12 bars carry their value; a collapsed table under the chart holds all the numbers.`,
   example: "```chart bar unit=ms\n       | p50 | p95\n* Redis     | 12  | 40\nMemcached   | 9   | 31\nPostgres    | 28  | 95\n```",
-  render(text2, { args = "", dir = "ltr", ui, video } = {}) {
+  render(text2, { args = "", dir = "ltr", ui, video, warn } = {}) {
     const options = parseOptions(args);
     const data = parseChart(text2, options.type);
+    if (isGluedWord(options.unit)) {
+      const value = data.rows[0].values[0];
+      warn?.({ line: 0, message: `unit=${options.unit} has no leading space, so a value shows as "${value}${options.unit}"; write unit=" ${options.unit}" for "${value} ${options.unit}"` });
+    }
     const words3 = { ...EN_WORDS2, ...ui?.chart };
     const label = diagramLabel({ ...ui, chart: words3.name }, "chart", data.rows.map((r) => r.label));
     const svg = draw(options, data, { dir, label });
@@ -10295,6 +10317,8 @@ Memcached  | 9   | 31
   }
 };
 var draw = ({ type, horizontal, unit }, data, ctx) => type === "line" ? drawLines(data, { unit, ...ctx }) : type === "pie" ? drawPie(data, { unit, ...ctx }) : drawBars(data, { horizontal, unit, ...ctx });
+var UNIT_SYMBOLS = /* @__PURE__ */ new Set(["ms", "us", "\xB5s", "ns", "min", "kb", "mb", "gb", "tb", "pb", "kib", "mib", "gib", "tib", "px", "em", "rem", "pt", "hz", "khz", "mhz", "ghz", "fps", "qps", "rps", "rpm", "bps", "kbps", "mbps", "gbps", "db", "kg", "km", "cm", "mm"]);
+var isGluedWord = (unit) => new RegExp("^\\p{L}{2,}$", "u").test(unit) && !UNIT_SYMBOLS.has(unit.toLowerCase());
 function parseOptions(args) {
   const attrs = parseAttrs(args);
   const words3 = Object.keys(attrs).filter((k) => attrs[k] === true);
@@ -10507,6 +10531,7 @@ function frontmatterLine(source, key) {
 }
 var KNOWN_KEYS = /* @__PURE__ */ new Set([...Object.keys(DEFAULT_META), "subtitle", "lang", "file"]);
 var HEX_COLOR = /^#(?=[0-9]*[a-f])(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
+var INLINE_MARKDOWN = /`[^`]+`|\*\*[^*]+\*\*|__[^_]+__|\[[^\]]+\]\([^)]+\)/;
 function parseFrontmatter(lines, base, allowed, notes) {
   if (lines[0]?.trim() !== "---") return { meta: { ...base }, bodyStart: 0 };
   const end = lines.findIndex((l3, i) => i > 0 && l3.trim() === "---");
@@ -10521,6 +10546,9 @@ function parseFrontmatter(lines, base, allowed, notes) {
     if (!KNOWN_KEYS.has(m[1]) && HEX_COLOR.test(value)) {
       notes.push({ line: i + 1, message: `\`${raw}\` sets no color and is left out of the page. A draft picks its colors with \`theme:\`.` });
       continue;
+    }
+    if (m[1] === "subtitle" && INLINE_MARKDOWN.test(String(value))) {
+      notes.push({ line: i + 1, message: "`subtitle:` is plain text, so the page shows its Markdown marks as typed. Remove the marks, or put the formatted text in the lead." });
     }
     entries[m[1]] = { value, line: i + 1 };
   }

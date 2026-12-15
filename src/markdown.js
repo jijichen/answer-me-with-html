@@ -137,13 +137,34 @@ export function externalLinks(html) {
   });
 }
 
+const PROSE_STATUS = /<(?:p|li)>\s*(ok|no|warn)\s+((?:<[^>]+>)*\p{Lu}[^<\n]*)/gu;
+const MARK = { ok: '✓', no: '✗', warn: '⚠' };
+const plainText = (html) => html.replace(/<[^>]+>/g, '');
+
+function noteProseStatus(html) {
+  for (const [, word, rest] of html.matchAll(PROSE_STATUS)) {
+    const start = `${word} ${plainText(rest)}`;
+    note(start, `"${start.length > 40 ? `${start.slice(0, 37)}...` : start}" opens with the status word "${word}", which makes a badge only in a table cell, so the page shows the word as text. Write ${MARK[word]} for the mark, or remove the word`);
+  }
+}
+
+function noteNoPhrase(word, label) {
+  const text = plainText(label).trim();
+  if (word !== 'no' || !/^\p{Ll}/u.test(text) || /^not\b/.test(text)) return;
+  note(`no ${text}`, `the table cell "no ${text}" shows as the status ✗ ${text}. To keep the words, write "No ${text}"; to keep the status, write "✗ ${text}"`);
+}
+
 function decorate(html) {
+  noteProseStatus(html);
   return externalLinks(html
     .replace(/<table data-am-table=/g, '<div class="am-table-wrap"><table data-am-table=')
     .replace(/<table>/g, '<div class="am-table-wrap"><table>')
     .replace(/<\/table>/g, '</table></div>')
     .replace(IMAGE_ONLY, (_, img) => figure(img))
-    .replace(CELL_STATUS, (_, attrs, word, label = '') => `<td${attrs}>${statusHtml(word, label)}</td>`));
+    .replace(CELL_STATUS, (_, attrs, word, label = '') => {
+      noteNoPhrase(word, label);
+      return `<td${attrs}>${statusHtml(word, label)}</td>`;
+    }));
 }
 
 // CommonMark takes a space in a link destination only inside <…>, so marked would leave ![alt](a b.png) as text. Wrap such a destination; code spans are skipped.

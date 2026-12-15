@@ -137,6 +137,8 @@ export function frontmatterLine(source, key) {
 const KNOWN_KEYS = new Set([...Object.keys(DEFAULT_META), 'subtitle', 'lang', 'file']);
 const HEX_COLOR = /^#(?=[0-9]*[a-f])(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 
+const INLINE_MARKDOWN = /`[^`]+`|\*\*[^*]+\*\*|__[^_]+__|\[[^\]]+\]\([^)]+\)/;
+
 function parseFrontmatter(lines, base, allowed, notes) {
   if (lines[0]?.trim() !== '---') return { meta: { ...base }, bodyStart: 0 };
   const end = lines.findIndex((l, i) => i > 0 && l.trim() === '---');
@@ -152,6 +154,9 @@ function parseFrontmatter(lines, base, allowed, notes) {
     if (!KNOWN_KEYS.has(m[1]) && HEX_COLOR.test(value)) {
       notes.push({ line: i + 1, message: `\`${raw}\` sets no color and is left out of the page. A draft picks its colors with \`theme:\`.` });
       continue;
+    }
+    if (m[1] === 'subtitle' && INLINE_MARKDOWN.test(String(value))) {
+      notes.push({ line: i + 1, message: '`subtitle:` is plain text, so the page shows its Markdown marks as typed. Remove the marks, or put the formatted text in the lead.' });
     }
     entries[m[1]] = { value, line: i + 1 };
   }
