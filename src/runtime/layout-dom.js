@@ -53,6 +53,7 @@ addEventListener('am-scale', () => {
   stackPairs();
 });
 addEventListener('resize', () => stackPairs());
+addEventListener('am-reader-width', () => stackPairs());
 
 const grid = document.querySelector('.am-grid');
 const panels = grid ? [...grid.children].filter((el) => el.classList.contains('am-panel')) : [];

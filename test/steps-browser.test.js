@@ -137,6 +137,7 @@ before(async () => {
     wideDoc: renderDoc(wide('template: doc\n'), {}, {}).html,
     wideSheet: renderDoc(wide('template: sheet\ncols: 1\n'), {}, {}).html,
     wideRow: renderDoc(wide('template: sheet\ncols: 2\n', `\n## B Beside\n\n${'Plain text beside the steps block. '.repeat(12)}\n`), {}, {}).html,
+    wideDocResize: renderDoc(wide('template: doc\n'), {}, {}, { resize: true }).html,
   })) {
     files[name] = join(tmp, `${name}.html`);
     writeFileSync(files[name], html);
@@ -407,6 +408,21 @@ test('the same pair is side by side when the floor fits the side column, and fol
   assert.ok(narrow.scroll <= 1, `no sideways scroll after a resize to 1280px (${narrow.scroll}px)`);
   await resize(2000);
   assert.equal((await evaluate(PAIR)).side, true, 'side by side again after a resize to 2000px');
+});
+
+test('the same pair follows a reader width change both ways', { skip: SKIP, timeout: 120000 }, async () => {
+  await load('wideDocResize', { width: 2400 });
+  assert.equal((await evaluate(PAIR)).side, false, 'stacked at the default doc width');
+  await evaluate("document.querySelector('[data-width=full]').click()");
+  await sleep(400);
+  const full = await evaluate(PAIR);
+  assert.equal(full.side, true, 'side by side at full width');
+  assert.ok(full.scroll <= 1, `no sideways scroll at full width (${full.scroll}px)`);
+  await evaluate("document.querySelector('[data-width=reset]').click()");
+  await sleep(400);
+  const reset = await evaluate(PAIR);
+  assert.equal(reset.side, false, 'stacked again after a reset');
+  assert.ok(reset.scroll <= 1, `no sideways scroll after a reset (${reset.scroll}px)`);
 });
 
 test('a stacked pair keeps its step buttons: Next and Previous move, a click on an item selects it', { skip: SKIP, timeout: 120000 }, async () => {
