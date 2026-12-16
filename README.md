@@ -4,21 +4,6 @@
 
 <h1 align="center">Answer me with HTML</h1>
 
-## Sponsored by Zapply
-
-<a href="https://app.zapply.jobs/onboarding/?ref=github-cta-qingyuna" rel="nofollow sponsored">
-    <img src="apply-faster-banner.png" alt="Apply to jobs in seconds with Zapply.">
-</a>
-
-Explore Zapply's Chrome extension for autofilling job applications, dedicated job board featuring the latest openings, multiple profiles for different resumes and roles, and application tracking with streaks and commitment awards.
-
-<p align="center">
- <a href="https://app.zapply.jobs/onboarding/?ref=github-cta-qingyuna" rel="nofollow sponsored">
-     <img src="get-started-button.png" alt="Get Started with Zapply" width="260">
-    </a>
-</p>
-
-<h1 align="center">Answer me with HTML</h1>
 <!-- <p align="center">
   <img src="docs/images/text-vs-page.png" alt="The same TCP question answered in plain text and with the skill: a wall of terminal text on the left, one readable page with diagrams on the right" width="100%">
 </p> -->
@@ -185,7 +170,7 @@ Change settings with a slash command. There are no config files to edit by hand.
 | Any agent | `/answer-me-with-html config open off`, or just say "stop opening the browser" |
 | Terminal | `am config` to view, `am config set open off` to change, `am config reset` to restore defaults |
 
-The settings are `open` (open pages in the browser), `theme`, `mode` (light or dark), `style` (writing check), `scale` (text size on the page; diagrams and charts grow with it), `pages_dir` (output folder for pages), `update_check`, `close_after_reply` (close the tab after the reply is copied) and `voice` (video narration). Defaults and values: [reference](docs/reference.md#settings).
+The settings are `open` (open pages in the browser), `theme`, `mode` (light or dark), `style` (writing check), `scale` (text size on the page; diagrams and charts grow with it), `resize` (reader-controlled page width), `pages_dir` (output folder for pages), `update_check`, `close_after_reply` (close the tab after the reply is copied) and `voice` (video narration). Defaults and values: [reference](docs/reference.md#settings).
 
 ## Always-on mode (recommended)
 

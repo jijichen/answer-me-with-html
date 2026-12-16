@@ -4,22 +4,6 @@
 
 <h1 align="center">Answer me with HTML</h1>
 
-## Sponsored by Zapply
-
-<a href="https://app.zapply.jobs/onboarding/?ref=github-cta-qingyuna" rel="nofollow sponsored">
-    <img src="apply-faster-banner.png" alt="Apply to jobs in seconds with Zapply.">
-</a>
-
-Explore Zapply's Chrome extension for autofilling job applications, dedicated job board featuring the latest openings, multiple profiles for different resumes and roles, and application tracking with streaks and commitment awards.
-
-<p align="center">
- <a href="https://app.zapply.jobs/onboarding/?ref=github-cta-qingyuna" rel="nofollow sponsored">
-     <img src="get-started-button.png" alt="Get Started with Zapply" width="260">
-    </a>
-</p>
-
-<h1 align="center">Answer me with HTML</h1>
-
 <p align="center">
   <b>一个 Agent Skill：遇到复杂问题，Agent 不再甩给你一堵文字墙，而是给你一页能看懂的 HTML。<br>模型要写的 token，只有它直接手写 HTML 的约 1/8。</b>
 </p>
@@ -186,7 +170,7 @@ Server -> Client: SYN-ACK
 | 任意 Agent | `/answer-me-with-html config open off`，或者直接说"别再自动弹浏览器了" |
 | 终端 | `am config` 查看，`am config set open off` 修改，`am config reset` 恢复默认 |
 
-配置项有 `open`（自动打开浏览器）、`theme`、`mode`（亮色或暗色）、`style`（写作检查）、`scale`（页面文字大小，图表跟着变大）、`pages_dir`（页面输出目录）、`update_check`、`close_after_reply`（复制回复后关闭标签页）和 `voice`（视频配音）。默认值和可选值见[参考](docs/reference.zh-CN.md#配置)。
+配置项有 `open`（自动打开浏览器）、`theme`、`mode`（亮色或暗色）、`style`（写作检查）、`scale`（页面文字大小，图表跟着变大）、`resize`（读者调整页面宽度）、`pages_dir`（页面输出目录）、`update_check`、`close_after_reply`（复制回复后关闭标签页）和 `voice`（视频配音）。默认值和可选值见[参考](docs/reference.zh-CN.md#配置)。
 
 ## 高频模式（推荐）
 

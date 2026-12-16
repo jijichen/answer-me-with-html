@@ -8,7 +8,6 @@
   <b>超高速&nbsp;&nbsp;|&nbsp;&nbsp;ASD-STE100&nbsp;&nbsp;|&nbsp;&nbsp;解説動画&nbsp;&nbsp;|&nbsp;&nbsp;1 ファイル・オフライン</b>
 </p>
 
-<h1 align="center">Answer me with HTML</h1>
 <!-- <p align="center">
   <img src="docs/images/text-vs-page.png" alt="同じ TCP の質問に、プレーンテキストとこのスキルで答えたもの。左はターミナルのテキストの壁、右は図の入った読みやすい 1 ページ" width="100%">
 </p> -->
@@ -175,7 +174,7 @@ Server -> Client: SYN-ACK
 | すべてのエージェント | `/answer-me-with-html config open off`、または「ブラウザーを開かないで」と言うだけです |
 | ターミナル | 表示は `am config`、変更は `am config set open off`、デフォルトに戻すには `am config reset` |
 
-設定は `open`（ページをブラウザーで開く）、`theme`、`mode`（ライトまたはダーク）、`style`（文章チェック）、`scale`（ページの文字サイズ。図とグラフも合わせて大きくなります）、`pages_dir`（ページの出力先フォルダー）、`update_check`、`close_after_reply`（返信をコピーしたらタブを閉じる）、`voice`（動画のナレーション）です。デフォルトと値：[リファレンス](docs/reference.md#settings)。
+設定は `open`（ページをブラウザーで開く）、`theme`、`mode`（ライトまたはダーク）、`style`（文章チェック）、`scale`（ページの文字サイズ。図とグラフも合わせて大きくなります）、`resize`（閲覧時のページ幅調整）、`pages_dir`（ページの出力先フォルダー）、`update_check`、`close_after_reply`（返信をコピーしたらタブを閉じる）、`voice`（動画のナレーション）です。デフォルトと値：[リファレンス](docs/reference.md#settings)。
 
 ## 常時モード（推奨）
 
