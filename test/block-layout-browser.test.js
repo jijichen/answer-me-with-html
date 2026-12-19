@@ -111,6 +111,17 @@ The id ${LONG_ID} is in the callout too.
 \`\`\`
 `;
 
+const limits = (lang) => `---
+title: Limits ticks
+lang: ${lang}
+---
+## A Bytes
+\`\`\`limits
+Image | 580031 / 524288 | bytes
+Small image | 432671 / 524288 | bytes
+\`\`\`
+`;
+
 let tmp;
 let chrome;
 let cdp;
@@ -176,6 +187,15 @@ const PAST_PANEL = `(() => {
   return out;
 })()`;
 
+// How far each tick label of each limits scale sticks out past its track.
+const TICKS = `(() => [...document.querySelectorAll('.am-lim')].flatMap((lim) => {
+  const track = lim.querySelector('.am-lim-track').getBoundingClientRect();
+  return [...lim.querySelectorAll('.am-lim-ticks span')].map((s) => {
+    const r = s.getBoundingClientRect();
+    return { tick: s.textContent, past: Math.max(r.right - track.right, track.left - r.left) };
+  });
+}))()`;
+
 before(async () => {
   if (SKIP) return;
   tmp = mkdtempSync(join(tmpdir(), 'am-block-layout-'));
@@ -186,6 +206,8 @@ before(async () => {
     'trees-en': trees('en'),
     'trees-he': trees('he'),
     'long-words': longWords,
+    'limits-en': limits('en'),
+    'limits-he': limits('he'),
   };
   for (const [name, text] of Object.entries(drafts)) {
     files[name] = join(tmp, `${name}.html`);
@@ -257,4 +279,17 @@ test('e2e block layout: a word too long for its line breaks inside the panel', {
     out.push(...(await evaluate(PAST_PANEL)).filter((t) => t.past > 1).map((t) => `@${width}px "${t.text}" ${t.past.toFixed(0)}px`));
   }
   assert.deepEqual(out, [], 'text past its panel');
+});
+
+test('e2e block layout: the end label of a limits scale stays inside the scale', { skip: SKIP, timeout: 60000 }, async () => {
+  const out = [];
+  for (const name of ['limits-en', 'limits-he']) {
+    for (const width of [PHONE, DESKTOP]) {
+      await open(files[name], width);
+      const ticks = await evaluate(TICKS);
+      assert.ok(ticks.length >= 4, `${name} @${width}px: the scales have their ticks`);
+      out.push(...ticks.filter((t) => t.past > 1).map((t) => `${name} @${width}px ${t.tick}: ${t.past.toFixed(1)}px`));
+    }
+  }
+  assert.deepEqual(out, [], 'tick labels past the end of the scale');
 });

@@ -23,6 +23,7 @@ html[dir="rtl"] .am-diagram svg { direction: rtl; }
 /* Limits scale: the ticks are placed from the right (src/components/limits.js), so each one centres on its point from that side. */
 html[dir="rtl"] .am-lim-ticks span { transform: translateX(50%); }
 html[dir="rtl"] .am-lim-ticks span:first-child { transform: none; }
+html[dir="rtl"] .am-lim-ticks span:last-child { transform: translateX(100%); }
 
 /* The limits value is written in the page language (src/languages/he.js: "420 of 1000 KB" in Hebrew words), so it reads right to left
    like the label. The label, its note and the value are isolated from each other: "Redis" at the end of a label and "70%" at the
