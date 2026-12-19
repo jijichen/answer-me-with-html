@@ -81,10 +81,12 @@ code, pre, kbd { font-family: var(--font-mono); }
 .am-panel-head h2 { margin: 0; padding: 7px 12px; font-size: var(--am-fs-heading); font-weight: 600; flex: 1; display: flex; align-items: center; }
 .am-panel-meta { align-self: center; padding: 0 12px; font: var(--am-fs-label)/1.3 var(--font-mono); color: var(--ink-2); text-align: end; }
 .am-panel-body { padding: 14px 16px 16px; }
-.am-panel-body > * + * { margin-top: 12px; }
+.am-panel-body > * + *, .am-intro > * + * { margin-top: 12px; }
 
 /* ── Markdown body ───────────────────────── */
 .am-md > :first-child { margin-top: 0; }
+/* Text blocks keep their space below them. A table or a figure needs the same, or the next block touches it. */
+.am-md > .am-table-wrap, .am-md > .am-figure { margin-bottom: 8px; }
 .am-md > :last-child { margin-bottom: 0; }
 .am-md p { margin: 0 0 8px; }
 .am-md ul, .am-md ol { margin: 0 0 8px; padding-inline-start: 20px; }
@@ -260,8 +262,10 @@ body.am-has-reply-bar { padding-block-end: 72px; }
 .am-callout-title { font-weight: 600; margin-bottom: 4px; }
 
 /* ── kv title block ─────────────────────────── */
+/* The reset of the dl margins has no specificity, so the space between blocks (.am-panel-body > * + *) still applies. */
+:where(.am-kv) { margin: 0; }
 .am-kv {
-  display: grid; grid-template-columns: repeat(var(--kv-cols, 2), minmax(0, 1fr)); margin: 0;
+  display: grid; grid-template-columns: repeat(var(--kv-cols, 2), minmax(0, 1fr));
   border-top: var(--bw) solid var(--line); border-inline-start: var(--bw) solid var(--line);
 }
 .am-kv-cell { border-inline-end: var(--bw) solid var(--line); border-bottom: var(--bw) solid var(--line); padding: 6px 10px 8px; min-width: 0; }
