@@ -359,7 +359,9 @@ body.am-has-reply-bar { padding-block-end: 72px; }
 .am-lim.is-over .am-lim-val { color: var(--err); }
 .am-lim-ticks { position: relative; height: var(--am-ln-limitsTick); font: var(--am-fs-tick)/var(--am-ln-limitsTick) var(--font-mono); color: var(--ink-3); }
 .am-lim-ticks span { position: absolute; transform: translateX(-50%); }
+/* The first label starts at its point and the last one ends at it (src/components/limits.js puts it at the end of the scale), so neither sticks out. */
 .am-lim-ticks span:first-child { transform: none; }
+.am-lim-ticks span:last-child { transform: translateX(-100%); }
 .am-lim-note { font-size: var(--am-fs-label); color: var(--ink-2); margin-inline-start: 6px; }
 
 /* ── tree ─────────────────────────── */
