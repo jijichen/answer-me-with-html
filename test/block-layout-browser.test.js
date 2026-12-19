@@ -75,6 +75,26 @@ Renderer: the bundle
 A paragraph right after the figure caption.
 `;
 
+const children = ['alpha/', 'beta/', 'gamma/', 'delta/', 'epsilon/'].map((name) => `  ${name}`).join('\n');
+const trees = (lang) => `---
+title: List trees
+lang: ${lang}
+---
+## A More than four children
+\`\`\`tree
+root/
+${children}
+\`\`\`
+
+## B Asked for as a list
+\`\`\`tree list
+root/
+  docs/
+    guide.md
+  src/
+\`\`\`
+`;
+
 let tmp;
 let chrome;
 let cdp;
@@ -115,6 +135,15 @@ const GAPS = `(() => {
   return out;
 })()`;
 
+// For each list tree: the root box, and where its trunk (the line along the start of the top-level list) starts.
+const TREES = `(() => [...document.querySelectorAll('.am-tree')].map((tree) => {
+  const box = tree.querySelector(':scope > .am-tree-root .am-tree-box').getBoundingClientRect();
+  const first = tree.querySelector(':scope > .am-tree-list > li');
+  const li = first.getBoundingClientRect();
+  const rtl = getComputedStyle(first).direction === 'rtl';
+  return { panel: tree.closest('.am-panel').id, left: box.left, right: box.right, bottom: box.bottom, trunkX: rtl ? li.right : li.left, trunkTop: li.top };
+}))()`;
+
 before(async () => {
   if (SKIP) return;
   tmp = mkdtempSync(join(tmpdir(), 'am-block-layout-'));
@@ -122,6 +151,8 @@ before(async () => {
   const drafts = {
     'spacing-doc': spacing('doc'),
     'spacing-sheet': spacing('sheet'),
+    'trees-en': trees('en'),
+    'trees-he': trees('he'),
   };
   for (const [name, text] of Object.entries(drafts)) {
     files[name] = join(tmp, `${name}.html`);
@@ -167,4 +198,21 @@ test('e2e block layout: a block after a table, a figure, a callout or the header
     }
   }
   assert.deepEqual(touching, [], `blocks with less than ${MIN_GAP}px between them`);
+});
+
+test('e2e block layout: the trunk of a list tree starts under its root box and touches it', { skip: SKIP, timeout: 60000 }, async () => {
+  const detached = [];
+  for (const name of ['trees-en', 'trees-he']) {
+    for (const width of [PHONE, DESKTOP]) {
+      await open(files[name], width);
+      const trees = await evaluate(TREES);
+      assert.equal(trees.length, 2, `${name} @${width}px: two list trees`);
+      for (const t of trees) {
+        const where = `${name} @${width}px ${t.panel}`;
+        if (!(t.trunkX > t.left + 1 && t.trunkX < t.right - 1)) detached.push(`${where}: trunk x ${Math.round(t.trunkX)} is not under the root box (x ${Math.round(t.left)} to ${Math.round(t.right)})`);
+        if (Math.abs(t.trunkTop - t.bottom) > 1) detached.push(`${where}: trunk starts at y ${Math.round(t.trunkTop)}, root box ends at y ${Math.round(t.bottom)}`);
+      }
+    }
+  }
+  assert.deepEqual(detached, [], 'list trees whose trunk does not join the root box');
 });
