@@ -364,7 +364,9 @@ body.am-has-reply-bar { padding-block-end: 72px; }
 .am-tree { font-size: var(--am-fs-text); }
 .am-tree-root { display: flex; justify-content: center; position: relative; padding-bottom: 18px; }
 .am-tree-root::after { content: ""; position: absolute; bottom: 0; left: 50%; height: 18px; border-left: var(--bw) solid var(--line); }
-.am-tree-root--solo { padding-bottom: 12px; }
+/* A list tree: the root box sits at the start, and the trunk of the list comes out of its bottom edge. */
+.am-tree-root--solo { justify-content: flex-start; padding-bottom: 0; }
+.am-tree-root--solo + .am-tree-list { margin-inline-start: 16px; }
 .am-tree-root--solo::after { display: none; }
 .am-tree-box {
   border: var(--node-width, var(--bw)) solid var(--node-stroke, var(--line)); background: var(--node-fill, var(--paper)); padding: 6px 14px; text-align: center;
