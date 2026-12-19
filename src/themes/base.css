@@ -84,6 +84,8 @@ code, pre, kbd { font-family: var(--font-mono); }
 .am-panel-body > * + *, .am-intro > * + * { margin-top: 12px; }
 
 /* ── Markdown body ───────────────────────── */
+/* A word longer than its line (a URL, an id) breaks inside it instead of running past the panel edge. */
+.am-md { overflow-wrap: break-word; }
 .am-md > :first-child { margin-top: 0; }
 /* Text blocks keep their space below them. A table or a figure needs the same, or the next block touches it. */
 .am-md > .am-table-wrap, .am-md > .am-figure { margin-bottom: 8px; }

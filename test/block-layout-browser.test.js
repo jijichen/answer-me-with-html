@@ -95,6 +95,22 @@ root/
 \`\`\`
 `;
 
+const LONG_URL = `https://www.example.com/${'a'.repeat(30)}/${'b'.repeat(30)}/${'c'.repeat(30)}`;
+const LONG_ID = `JOB_CLASS:${'Nightly'.repeat(8)}Report`;
+const longWords = `---
+title: Long words
+lang: en
+---
+## A Prose
+See ${LONG_URL} for the log.
+
+- The job ${LONG_ID} runs every 30 minutes.
+
+\`\`\`callout info Note
+The id ${LONG_ID} is in the callout too.
+\`\`\`
+`;
+
 let tmp;
 let chrome;
 let cdp;
@@ -144,6 +160,22 @@ const TREES = `(() => [...document.querySelectorAll('.am-tree')].map((tree) => {
   return { panel: tree.closest('.am-panel').id, left: box.left, right: box.right, bottom: box.bottom, trunkX: rtl ? li.right : li.left, trunkTop: li.top };
 }))()`;
 
+// How far the text of each line box sticks out past its panel.
+const PAST_PANEL = `(() => {
+  const out = [];
+  const range = document.createRange();
+  for (const panel of document.querySelectorAll('.am-panel')) {
+    const p = panel.getBoundingClientRect();
+    const walk = document.createTreeWalker(panel, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      if (!n.textContent.trim()) continue;
+      range.selectNodeContents(n);
+      for (const r of range.getClientRects()) out.push({ text: n.textContent.trim().slice(0, 30), past: Math.max(r.right - p.right, p.left - r.left) });
+    }
+  }
+  return out;
+})()`;
+
 before(async () => {
   if (SKIP) return;
   tmp = mkdtempSync(join(tmpdir(), 'am-block-layout-'));
@@ -153,6 +185,7 @@ before(async () => {
     'spacing-sheet': spacing('sheet'),
     'trees-en': trees('en'),
     'trees-he': trees('he'),
+    'long-words': longWords,
   };
   for (const [name, text] of Object.entries(drafts)) {
     files[name] = join(tmp, `${name}.html`);
@@ -215,4 +248,13 @@ test('e2e block layout: the trunk of a list tree starts under its root box and t
     }
   }
   assert.deepEqual(detached, [], 'list trees whose trunk does not join the root box');
+});
+
+test('e2e block layout: a word too long for its line breaks inside the panel', { skip: SKIP, timeout: 60000 }, async () => {
+  const out = [];
+  for (const width of [PHONE, DESKTOP]) {
+    await open(files['long-words'], width);
+    out.push(...(await evaluate(PAST_PANEL)).filter((t) => t.past > 1).map((t) => `@${width}px "${t.text}" ${t.past.toFixed(0)}px`));
+  }
+  assert.deepEqual(out, [], 'text past its panel');
 });
