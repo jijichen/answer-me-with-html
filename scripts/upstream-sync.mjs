@@ -7,7 +7,7 @@
 //   --no-test         skip the tests (never publishes)
 // Exit codes: 0 done or nothing to do, 1 error, 2 held for a person (a conflict, a failed test or shared source files).
 import { spawnSync } from 'node:child_process';
-import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
@@ -119,7 +119,9 @@ function sharedSources({ onto, stack, base }) {
 
 function test() {
   const all = run('npm', ['test'], { cwd: tree, show: true }).ok;
-  const browser = run(process.execPath, ['--test', '--test-timeout=300000', 'test/*-browser.test.js', 'test/page-export.test.js'], { cwd: tree, env: { AM_E2E: '1' }, show: true }).ok;
+  // Named one by one: Node 20 does not expand a pattern after --test.
+  const files = readdirSync(join(tree, 'test')).filter((f) => f.endsWith('-browser.test.js') || f === 'page-export.test.js').map((f) => join('test', f));
+  const browser = run(process.execPath, ['--test', '--test-timeout=300000', ...files], { cwd: tree, env: { AM_E2E: '1' }, show: true }).ok;
   return [all || 'npm test', browser || 'browser tests'].filter((x) => x !== true);
 }
 
