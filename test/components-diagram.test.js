@@ -141,7 +141,9 @@ test('flow: an edge routed around the outside keeps the margin inside the drawin
 });
 
 // How many pairs of drawn edges cross, read from the bends of their paths. Two edges that only touch at a shared node do not count.
-const crossings = (svg, edges) => {
+// A wide sideways flow also carries a top-to-bottom drawing in a template; only the drawing the draft asked for counts.
+const crossings = (html, edges) => {
+  const svg = html.replace(/<template class="am-alt-tb">[^]*?<\/template>/, '');
   const lines = [...svg.matchAll(/class="am-edge[^"]*" d="([^"]+)"/g)].map((m) => [...m[1].matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].map(([, x, y]) => [+x, +y]));
   assert.equal(lines.length, edges, 'drawn edges');
   const side = ([ax, ay], [bx, by], [cx, cy]) => Math.sign((bx - ax) * (cy - ay) - (by - ay) * (cx - ax));

@@ -441,3 +441,18 @@ test('explorer: a loop edge is drawn from its start to its end, against the dire
   const rows = rowsOf(b);
   assert.ok(Math.abs(Number(edge[2]) - rows.Ship) < Math.abs(Number(edge[2]) - rows['Pick list']), 'it starts nearer Ship');
 });
+
+test('a wide sideways flow in a level: its top-to-bottom alternative opens the same levels and carries the same hooks', () => {
+  const nodes = ['Storefront web application', 'Checkout API gateway', 'Payment service cluster', 'Fraud scoring engine', 'Ledger database writer', 'Fulfilment'];
+  const wide = `## A Overview\n\n\`\`\`flow LR\n${nodes.join(' -> ')}\n\`\`\`\n\n\`\`\`steps\n${nodes.map((n) => `${n}: One step.`).join('\n')}\n\`\`\`\n\n### Fulfilment\n\nOpens [the next level](#B).\n\n`;
+  const { html } = renderDoc(`${HEAD}${wide}${LEVEL_B}`, {}, {});
+  const start = html.indexOf('<template class="am-alt-tb">');
+  assert.ok(start > 0, 'the wide flow carries a top-to-bottom alternative');
+  const main = html.slice(html.indexOf('data-level="A"'), start);
+  const alt = html.slice(start, html.indexOf('</template>', start));
+  for (const hook of ['data-link', 'data-from', 'data-to', 'data-drill']) {
+    const values = (part) => [...part.matchAll(new RegExp(` ${hook}="([^"]*)"`, 'g'))].map((m) => m[1]).sort();
+    assert.ok(values(alt).length > 0, hook);
+    assert.deepEqual(values(alt), values(main), hook);
+  }
+});
