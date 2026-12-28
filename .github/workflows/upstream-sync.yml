@@ -1,0 +1,44 @@
+name: Upstream sync
+
+# Fork only. Rebase the fork on upstream: main becomes a copy of upstream main, then the commits of integration are replayed on top.
+# scripts/upstream-sync.mjs does the work and says when it holds a result for review. A held run fails, so GitHub sends an email.
+on:
+  schedule:
+    - cron: '41 14 * * 1'
+  workflow_dispatch:
+    inputs:
+      approve:
+        description: 'Upstream commit of a held result you reviewed. Publishes it although both sides changed the same source files.'
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: upstream-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.repository == 'jijichen/answer-me-with-html'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: integration
+          fetch-depth: 0
+          # GitHub refuses a push that changes .github/workflows/ from the built-in token, and upstream changes those files often.
+          # SYNC_TOKEN is a fine-grained token for this repository with Contents and Workflows set to read and write.
+          token: ${{ secrets.SYNC_TOKEN || github.token }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Rebase on upstream
+        env:
+          APPROVE: ${{ inputs.approve }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          node scripts/upstream-sync.mjs --push ${APPROVE:+--approve "$APPROVE"}
